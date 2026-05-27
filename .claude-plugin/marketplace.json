@@ -1,0 +1,16 @@
+{
+  "name": "lecture-notes-local",
+  "owner": {
+    "name": "boxkimteve"
+  },
+  "metadata": {
+    "description": "강의 전사본 정리 플러그인 로컬 마켓플레이스 (단일 플러그인)"
+  },
+  "plugins": [
+    {
+      "name": "lecture-notes",
+      "source": "./",
+      "description": "강의 전사본 → 공지/학습정리/사담 3종 Notion 마크다운 멀티에이전트 정리 파이프라인"
+    }
+  ]
+}

@@ -44,6 +44,8 @@ description: 강의 녹음 전사본(`[SPEAKER_xx] [초s - 초s] 텍스트` 형�
 4. **병렬 작성** — 문서별 `lecture-writer` 에이전트가 디스크에 `.md` 작성(주차매칭 강의자료 교차참조 + 직전차시 기호 연속성).
 5. **검증·패치** — `lecture-verifier`가 원장 대조(누락) + Notion 린트 → 갭/위반을 writer 재기동으로 보정.
 
+영상(`.mp4`) 강의에서 전사본만으로 도형·판서 이해가 어려운 구간은 **2.5단계(선택)** 로 해당 시점 프레임을 추출(`scripts/extract-frames.ps1`)해 작성자가 텍스트로 재현함. 음성 전용(`.m4a`)이거나 시각 단서가 없으면 생략됨. 프레임은 Notion에 임베드하지 않고 `_frames\` 에 보관함.
+
 ## 상세 지침 (reference, 필요 시 로드)
 
 작성 시 다음 reference를 반드시 참고함. 경로는 `${CLAUDE_PLUGIN_ROOT}/skills/lecture-note/references/` 기준:

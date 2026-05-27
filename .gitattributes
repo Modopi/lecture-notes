@@ -1,0 +1,8 @@
+# 텍스트 자동 정규화(저장소 내부는 LF)
+* text=auto
+
+# 셸 스크립트는 반드시 LF — Linux/macOS 실행 호환(CRLF면 shebang 깨짐)
+*.sh text eol=lf
+
+# PowerShell은 Windows 관례상 CRLF
+*.ps1 text eol=crlf

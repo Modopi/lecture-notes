@@ -1,10 +1,10 @@
 {
-  "name": "lecture-notes-local",
+  "name": "lecture-notes",
   "owner": {
-    "name": "boxkimteve"
+    "name": "Modopi"
   },
   "metadata": {
-    "description": "강의 전사본 정리 플러그인 로컬 마켓플레이스 (단일 플러그인)"
+    "description": "강의 전사본 → 공지/학습정리/사담 Notion 마크다운 정리 플러그인 마켓플레이스"
   },
   "plugins": [
     {

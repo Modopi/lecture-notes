@@ -8,18 +8,22 @@ argument-hint: <전사본 파일 경로 | "과목명 N주차">
 `lecture-note` 스킬의 파이프라인에 따라 아래 5단계를 오케스트레이션하라. **메인 컨텍스트로 전사본 본문을 직접 읽지 마라** — 읽기·작성은 서브에이전트에 위임하고, 너는 메타데이터·커버리지 원장·확인 메시지만 다룬다.
 
 참조(필요 시 로드):
-- 절차 상세·원장 포맷·프롬프트 템플릿: `${CLAUDE_PLUGIN_ROOT}/skills/lecture-note/references/pipeline.md`
-- 과목↔폴더↔약어 매핑, 입출력 위치, NFC 규칙: 프로젝트 루트 `CLAUDE.md`
+- 절차 상세·원장 포맷·프롬프트 템플릿·출력 위치 결정·OS별 프레임 스크립트: `${CLAUDE_PLUGIN_ROOT}/skills/lecture-note/references/pipeline.md`
+- 워크스페이스에 과목↔폴더 매핑·입출력 규칙 설정(예: 프로젝트 루트 `CLAUDE.md`)이 **있으면** 우선 따름. 없으면 pipeline.md의 기본 규칙으로 동작.
 
 ## 실행 단계
 
-1. **식별** (메인): `$ARGUMENTS`에서 전사본 경로를 확정(인자가 "과목 주차" 형태면 해당 폴더에서 미처리 `.txt` glob). 파일명으로 과목·주차·차시 파싱 → 출력 폴더 `{과목폴더}\강의정리\{주차}\`(과목별 기존 폴더 명명 컨벤션 준수), 주차 매칭 `{과목폴더}\강의자료` PDF, 직전 차시 학습정리(기호 속견표) 경로를 glob으로 수집. **대응 영상**(전사본과 동일 basename의 `.mp4`/`.mkv`/`.mov`; `.m4a` 등은 음성 전용=영상 없음)도 탐색해 유무·경로 확보. 출력 폴더가 없으면 생성. **전사본 본문은 읽지 않는다.**
+1. **식별** (메인): `$ARGUMENTS`에서 전사본 경로를 확정(인자가 "과목 주차" 형태면 해당 폴더에서 미처리 `.txt` glob). 파일명으로 과목·주차·차시 파싱 → **출력 위치 결정**(pipeline.md 우선순위: 워크스페이스 설정 → 근처 과목 폴더의 기존 컨벤션 → 기본값 `lecture-notes/{과목}/{주차}/`). 주차 매칭 강의자료 PDF·직전 차시 학습정리(기호 속견표)는 **있을 때만** glob. **대응 영상**(전사본과 동일 basename의 `.mp4`/`.mkv`/`.mov`; `.m4a` 등은 음성 전용=영상 없음)도 탐색해 유무·경로 확보. 출력 폴더가 없으면 생성. **전사본 본문은 읽지 않는다.**
 
 2. **아웃라인**: `lecture-outliner` 에이전트를 기동(전사본 경로·메타·**대응 영상 유무** 전달) → 커버리지 원장 수신(영상 있으면 "시각 자료 필요 구간" 포함 가능).
 
 2.5. **프레임 추출** (메인, 선택 — 영상 있을 때만): 원장의 "시각 자료 필요 구간"이 `없음`이 아니고 대응 영상이 존재하면, helper 스크립트로 해당 시점 프레임을 추출. 그 외엔 건너뜀.
+OS에 맞는 스크립트를 사용:
 ```
-pwsh -File "${CLAUDE_PLUGIN_ROOT}/scripts/extract-frames.ps1" -Video "{영상경로}" -OutDir "{출력폴더}\_frames" -Stamps {시점목록} -Prefix "{차시}"
+# Windows
+pwsh -File "${CLAUDE_PLUGIN_ROOT}/scripts/extract-frames.ps1" -Video "{영상경로}" -OutDir "{출력폴더}/_frames" -Stamps {시점목록} -Prefix "{차시}"
+# macOS / Linux
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/extract-frames.sh" "{영상경로}" "{출력폴더}/_frames" "{차시}" {시점들 공백구분}
 ```
 추출된 PNG를 소속 소주제별로 분류해 4단계에서 담당 writer에 전달. (ffmpeg 부재·음성 전용·실패 시 graceful skip — 정리는 계속 진행)
 

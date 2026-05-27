@@ -1,0 +1,12 @@
+# 추출 프레임(런타임 산출물 — 플러그인 저장소엔 포함하지 않음)
+_frames/
+**/_frames/
+
+# 임시·테스트 산출물
+_frames_test*/
+*.tmp
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
